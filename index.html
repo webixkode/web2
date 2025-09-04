@@ -1,0 +1,955 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ana Sayfa</title>
+    <style>
+      :root { --topbar-bg: linear-gradient(90deg, #1f2937, #0ea5e9); --topbar-text: #ffffff; --topbar-icon: #ffffff; --topbar-icon-hover: #c7f9ff; }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; 
+        background:
+          radial-gradient(1000px 600px at -10% -20%, rgba(14,165,233,0.25), rgba(14,165,233,0) 60%),
+          radial-gradient(900px 500px at 110% 120%, rgba(139,92,246,0.25), rgba(139,92,246,0) 60%),
+          linear-gradient(180deg, #f8fafc, #eef2f7);
+      }
+      .topbar { background: var(--topbar-bg); color: var(--topbar-text); }
+      .topbar-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; }
+      .topbar .email { font-size: 14px; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .topbar .email a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+      .topbar .email a span { font-weight: 600; }
+      .topbar .email svg { width: 16px; height: 16px; fill: var(--topbar-icon); }
+      .topbar .email a:hover svg { fill: var(--topbar-icon-hover); }
+      .social { display: flex; align-items: center; gap: 12px; }
+      .social .label { font-size: 14px; font-weight: 600; opacity: 0.95; margin-right: 4px; }
+      .social .label { color: inherit; text-decoration: none; }
+      .social .label:hover { text-decoration: underline; }
+      .social a { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; transition: transform 120ms ease, background 120ms ease; text-decoration: none; }
+      .social a:hover { transform: translateY(-1px); background: rgba(255,255,255,0.1); }
+      .social svg { width: 18px; height: 18px; fill: var(--topbar-icon); }
+      .social a:hover svg { fill: var(--topbar-icon-hover); }
+      @media (max-width: 480px) {
+        .topbar-inner { padding: 8px 12px; }
+        .topbar .email { font-size: 13px; }
+        .social a { width: 26px; height: 26px; }
+        .social svg { width: 17px; height: 17px; }
+      }
+
+      /* Menü */
+      .menu { background: #f3f4f6; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
+      .menu-inner { max-width: 1200px; margin: 0 auto; padding: 20px 16px; display: flex; align-items: center; gap: 20px; position: relative; }
+      .menu a { color: #111827; text-decoration: none; padding: 8px 10px; border-radius: 8px; font-size: 15px; font-weight: 500; }
+      .menu a:hover { background: #e5e7eb; }
+      .menu .spacer { flex: 1; }
+      .menu .brand { display: inline-flex; align-items: center; text-decoration: none; }
+      .menu .brand img { display: block; height: 36px; width: auto; object-fit: contain; }
+      .menu .menu-item { position: relative; }
+      .menu .submenu { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; min-width: 260px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 8px; z-index: 1000; }
+      .menu .submenu a { display: block; padding: 10px 12px; border-radius: 8px; color: #111827; white-space: nowrap; }
+      .menu .submenu a:hover { background: #f3f4f6; }
+      .menu .menu-item:hover .submenu { display: block; }
+      @media (max-width: 640px) {
+        .menu-inner { flex-wrap: wrap; gap: 8px; }
+        .menu .spacer { display: none; }
+        .menu .brand img { height: 30px; }
+      }
+
+      /* Büyük Banner (Hero) - Slider */
+      .hero-banner { position: relative; min-height: 70vh; color: #fff; overflow: hidden; }
+      .hero-slide { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 500ms ease; display: grid; place-items: center; }
+      .hero-slide.active { opacity: 1; pointer-events: auto; }
+      .hero-slide .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.05); animation: panX 28s linear infinite; }
+      .hero-slide .overlay { position: absolute; inset: 0; background:
+        linear-gradient(110deg, rgba(15,23,42,0.85) 0%, rgba(15,23,42,0.65) 35%, rgba(15,23,42,0.25) 60%, rgba(15,23,42,0.0) 100%);
+      }
+      .hero-slide.reverse .overlay { background:
+        linear-gradient(250deg, rgba(15,23,42,0.85) 0%, rgba(15,23,42,0.65) 35%, rgba(15,23,42,0.25) 60%, rgba(15,23,42,0.0) 100%);
+      }
+      .hero-slide .container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+      .hero-slide.reverse .container { text-align: right; }
+      .hero-slide .title { margin: 0 0 12px 0; font-size: 56px; line-height: 1.05; font-weight: 800; letter-spacing: 0.3px; }
+      .hero-slide .desc { margin: 0 0 20px 0; max-width: 560px; font-size: 18px; color: #e5e7eb; }
+      .hero-slide.reverse .desc { margin-left: auto; }
+      .hero-slide .cta { display: inline-flex; align-items: center; gap: 10px; background: #f97316; color: #fff; border-radius: 10px; padding: 10px 16px; text-decoration: none; font-weight: 600; }
+      .hero-slide .cta:hover { background: #ea580c; }
+      @keyframes panX { 0% { transform: translateX(10%) scale(1.05); } 100% { transform: translateX(-10%) scale(1.05); } }
+      .hero-nav { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; z-index: 2; }
+      .hero-btn { width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.4); background: rgba(15,23,42,0.35); color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+      .hero-btn:hover { background: rgba(15,23,42,0.5); }
+      @media (max-width: 900px) { .hero-banner .title { font-size: 40px; } .hero-banner { min-height: 60vh; } }
+      @media (max-width: 560px) { .hero-banner .title { font-size: 32px; } .hero-banner .desc { font-size: 16px; } }
+
+      /* Bannerlar */
+      .banners { padding: 32px 16px; }
+      .banners .container { max-width: 1200px; margin: 0 auto; }
+      .banner-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+      .banner-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid #e5e7eb; background: #fff; min-height: 180px; display: flex; align-items: flex-end; padding: 16px; color: #0f172a; }
+      .banner-card .title { font-size: 20px; font-weight: 700; margin: 0; }
+      .banner-card .desc { margin: 6px 0 0 0; color: #374151; font-size: 14px; }
+      .banner-card .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+      .banner-card .overlay { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 20%, rgba(255,255,255,0.92) 75%); }
+      .banner-card .content { position: relative; z-index: 1; }
+
+      /* Özel arka planlar kaldırıldı; gerçek görseller kullanılıyor */
+
+      @media (max-width: 900px) { .banner-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+      @media (max-width: 560px) { .banner-grid { grid-template-columns: 1fr; } }
+
+      /* (Eski) Hizmetler grid stili kaldırıldı */
+
+      /* Vitrin Bölümü (3 Kart) */
+      .features { background: linear-gradient(180deg, #0ea5e9 0%, #6366f1 45%, #fafafa 45%); padding: 64px 0 56px 0; color: #0f172a; }
+      .features .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+      .features-header { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; margin-bottom: 16px; }
+      .features h2 { margin: 0; font-size: 40px; line-height: 1.1; color: #fff; letter-spacing: .2px; }
+      .features .headline { position: relative; display: inline-block; }
+      .features .headline::after { content: ""; position: absolute; left: 0; bottom: -10px; width: 64px; height: 6px; border-radius: 4px; background: linear-gradient(90deg,#22d3ee,#a78bfa); }
+      .features .headline .accent { background: linear-gradient(90deg,#22d3ee,#a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .features p.lead { margin: 0; color: #fff; opacity: 0.94; font-size: 17px; }
+      .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px; margin-top: 28px; }
+      .feature-card { position: relative; overflow: hidden; border-radius: 18px; background: #0b1220; color: #fff; height: 300px; box-shadow: 0 8px 24px rgba(15,23,42,.12); }
+      .feature-card .bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.06); transition: transform 300ms ease; }
+      .feature-card .layer { position: absolute; inset: 0; background: linear-gradient(200deg, rgba(2,6,23,0.75) 0%, rgba(2,6,23,0.35) 55%, rgba(2,6,23,0.1) 100%); }
+      .feature-card:hover .bg { transform: scale(1.12); }
+      .feature-card .badge { position: absolute; top: 14px; left: 14px; background: rgba(255,255,255,0.92); color: #0b1220; border-radius: 999px; padding: 8px 12px; font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+      .feature-card .content { position: absolute; left: 18px; right: 18px; bottom: 18px; }
+      .feature-card .title { margin: 0 0 8px 0; font-size: 22px; }
+      .feature-card .actions { display: flex; gap: 10px; align-items: center; }
+      .feature-card .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: 700; }
+      .feature-card .btn.primary { background: #0ea5e9; color: #fff; }
+      .feature-card .btn.ghost { background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+      @media (max-width: 980px) { .features-header { grid-template-columns: 1fr; } .feature-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+      @media (max-width: 560px) { .feature-grid { grid-template-columns: 1fr; } .features { padding-top: 40px; } .features h2 { font-size: 30px; } }
+
+      /* Ne Yapıyoruz? */
+      .whatwedo { padding: 56px 16px; background: #0b1220; color: #e5e7eb; }
+      .whatwedo .container { max-width: 1200px; margin: 0 auto; }
+      .whatwedo h2 { margin: 0 0 10px 0; font-size: 34px; color: #ffffff; }
+      .whatwedo p.lead { margin: 0 0 22px 0; color: #cbd5e1; }
+      .what-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+      .what-item { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 16px; display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+      .what-item .icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(135deg,#0ea5e9,#6366f1); color: #fff; }
+      .what-item h3 { margin: 0 0 6px 0; font-size: 18px; color: #ffffff; }
+      .what-item p { margin: 0; color: #94a3b8; font-size: 14px; }
+      @media (max-width: 980px) { .what-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+      @media (max-width: 560px) { .what-grid { grid-template-columns: 1fr; } }
+
+      /* Yaptığımız Çalışmalar */
+      .works { padding: 56px 16px; background: #f8fafc; color: #0f172a; }
+      .works .container { max-width: 1200px; margin: 0 auto; }
+      .works h2 { margin: 0 0 10px 0; font-size: 32px; }
+      .works p.lead { margin: 0 0 22px 0; color: #475569; }
+      .works-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+      .work-card { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid #e5e7eb; background: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.06); }
+      .work-media { height: 190px; overflow: hidden; }
+      .work-media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 280ms ease; }
+      .work-card:hover .work-media img { transform: scale(1.1); }
+      .work-body { padding: 14px 14px 12px 14px; }
+      .work-title { margin: 0 0 6px 0; font-size: 18px; color: #0f172a; }
+      .work-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+      .work-tag { font-size: 12px; padding: 4px 8px; background: #eef2ff; color: #3730a3; border-radius: 999px; border: 1px solid #e0e7ff; }
+      .work-actions { display: flex; gap: 10px; }
+      .work-actions a { text-decoration: none; font-weight: 700; padding: 8px 10px; border-radius: 10px; }
+      .work-actions .primary { background: #0ea5e9; color: #fff; }
+      .work-actions .ghost { background: #f1f5f9; color: #0f172a; border: 1px solid #e2e8f0; }
+      @media (max-width: 980px) { .works-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+      @media (max-width: 560px) { .works-grid { grid-template-columns: 1fr; } }
+
+      /* Vizyon */
+      .vision { padding: 64px 16px; background: #0b1220; color: #e5e7eb; }
+      .vision .container { max-width: 1100px; margin: 0 auto; }
+      .vision h2 { margin: 0 0 12px 0; font-size: 34px; color: #fff; }
+      .vision p.lead { margin: 0 0 24px 0; color: #cbd5e1; max-width: 820px; }
+      .vision-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+      .vision-item { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 16px; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; opacity: 0; transform: translateX(40px); }
+      .vision-item .icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(135deg,#22d3ee,#a78bfa); color: #0b1220; }
+      .vision-item .icon svg { width: 22px; height: 22px; color: #0b1220; }
+      .vision-item h3 { margin: 0 0 8px 0; color: #fff; font-size: 18px; }
+      .vision.in-view .vision-item { animation: slideInRtl 600ms ease forwards; }
+      .vision.in-view .vision-item:nth-child(1) { animation-delay: 0ms; }
+      .vision.in-view .vision-item:nth-child(2) { animation-delay: 120ms; }
+      .vision.in-view .vision-item:nth-child(3) { animation-delay: 240ms; }
+      @keyframes slideInRtl { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+      .vision-item p { margin: 0; color: #94a3b8; font-size: 14px; }
+      @media (max-width: 900px) { .vision-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 560px) { .vision-grid { grid-template-columns: 1fr; } }
+
+      /* Blog Yazıları */
+      .blog { padding: 56px 16px; background: #ffffff; color: #0f172a; }
+      .blog .container { max-width: 1200px; margin: 0 auto; }
+      .blog h2 { margin: 0 0 10px 0; font-size: 32px; }
+      .blog p.lead { margin: 0 0 22px 0; color: #475569; }
+      .blog-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+      .post { border: 1px solid #e5e7eb; border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.06); display: flex; flex-direction: column; }
+      .post .media { height: 180px; overflow: hidden; }
+      .post .media img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 280ms ease; }
+      .post:hover .media img { transform: scale(1.1); }
+      .post .body { padding: 14px; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+      .post .meta { font-size: 12px; color: #64748b; }
+      .post .title { margin: 0; font-size: 18px; color: #0f172a; }
+      .post .excerpt { margin: 0; color: #475569; font-size: 14px; }
+      .post .actions { margin-top: auto; }
+      .post .btn { display: inline-block; padding: 8px 12px; border-radius: 10px; text-decoration: none; font-weight: 700; background: #0ea5e9; color: #fff; }
+      @media (max-width: 980px) { .blog-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+      @media (max-width: 560px) { .blog-grid { grid-template-columns: 1fr; } }
+
+      /* Neden Bizi Seçmelisiniz */
+      .why-us { padding: 64px 16px; background: #f8fafc; color: #0f172a; }
+      .why-us .container { max-width: 1200px; margin: 0 auto; }
+      .why-us .kicker { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .08em; background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; padding: 6px 10px; border-radius: 999px; }
+      .why-us h2 { margin: 10px 0 6px 0; font-size: 40px; text-align: center; line-height: 1.15; }
+      .why-us p.lead { margin: 0 0 22px 0; color: #475569; text-align: center; }
+      .why-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; margin-top: 28px; }
+      .why-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 24px; text-align: center; box-shadow: 0 6px 18px rgba(15,23,42,.06); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      .why-card h3 { margin: 0 0 8px 0; font-size: 20px; color: #0f172a; }
+      .why-card p { margin: 0; color: #475569; font-size: 14px; max-width: 360px; }
+      .why-card .bigicon { margin-top: 18px; width: 72px; height: 72px; color: #f97316; }
+      @media (max-width: 980px) { .why-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+      @media (max-width: 560px) { .why-grid { grid-template-columns: 1fr; } }
+
+      /* Müşteri Yorumları */
+      .testimonials { padding: 56px 16px; background: #ffffff; color: #0f172a; }
+      .testimonials .container { max-width: 1200px; margin: 0 auto; }
+      .testimonials h2 { margin: 0 0 12px 0; font-size: 32px; text-align: center; }
+      .testimonials p.lead { margin: 0 0 24px 0; color: #475569; text-align: center; }
+      .t-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+      .t-card { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 16px; padding: 18px; box-shadow: 0 6px 18px rgba(15,23,42,.06); display: flex; flex-direction: column; gap: 12px; }
+      .t-user { display: flex; align-items: center; gap: 12px; }
+      .t-avatar { width: 44px; height: 44px; border-radius: 999px; background: #e2e8f0; display: grid; place-items: center; font-weight: 800; color: #334155; }
+      .t-name { margin: 0; font-weight: 700; }
+      .t-role { margin: 0; color: #64748b; font-size: 13px; }
+      .t-text { margin: 0; color: #334155; }
+      .t-stars { color: #f59e0b; }
+      @media (max-width: 980px) { .t-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+      @media (max-width: 560px) { .t-grid { grid-template-columns: 1fr; } }
+
+      /* Footer */
+      .footer { background: #0b1220; color: #cbd5e1; margin-top: 24px; }
+      .footer .container { max-width: 1200px; margin: 0 auto; padding: 32px 16px; }
+      .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.2fr; gap: 20px; }
+      .footer h4 { margin: 0 0 10px 0; color: #fff; font-size: 16px; }
+      .footer p, .footer a, .footer li { font-size: 14px; }
+      .footer a { color: #e2e8f0; text-decoration: none; }
+      .footer a:hover { text-decoration: underline; }
+      .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+      .footer .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; }
+      .footer .brand img { height: 28px; width: auto; }
+      .footer .bottom { border-top: 1px solid #1f2937; margin-top: 24px; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
+      .footer .social { display: flex; gap: 10px; }
+      .footer .social a { width: 32px; height: 32px; border-radius: 999px; background: #111827; display: inline-flex; align-items: center; justify-content: center; }
+      .footer .social svg { width: 16px; height: 16px; color: #e2e8f0; }
+      @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } .footer .bottom { flex-direction: column; align-items: flex-start; } }
+
+      /* Büyük CTA + İstatistikler */
+      .cta-large { position: relative; color: #fff; background: #0b1220; overflow: hidden; min-height: 75vh; }
+      .cta-large .bg { position: absolute; inset: 0; }
+      .cta-large .bg img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(10%); transform: scale(1.06); }
+      .cta-large .overlay { position: absolute; inset: 0; background: rgba(2,6,23,0.72); }
+      .cta-large .container { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 140px 16px 64px 16px; text-align: center; }
+      .cta-large h1 { margin: 0 0 16px 0; font-size: 88px; line-height: 1.03; font-weight: 800; letter-spacing: .3px; }
+      .cta-large p.lead { margin: 0 0 28px 0; font-size: 22px; color: #cbd5e1; }
+      .cta-large .btn { display: inline-flex; align-items: center; justify-content: center; padding: 16px 32px; border-radius: 14px; background: #f97316; color: #fff; font-weight: 800; text-decoration: none; font-size: 18px; }
+      .cta-large .btn:hover { background: #ea580c; }
+      .cta-stats { border-top: 1px solid rgba(255,255,255,0.15); margin-top: 48px; padding: 40px 0 72px 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 28px; }
+      .cta-stat { text-align: center; }
+      .cta-stat .num { font-size: 80px; font-weight: 800; letter-spacing: .5px; }
+      .cta-stat .label { color: #cbd5e1; margin-top: 8px; font-size: 18px; }
+      @media (max-width: 900px) { .cta-large h1 { font-size: 54px; } .cta-stats { grid-template-columns: 1fr; gap: 14px; } }
+    </style>
+</head>
+<body>
+  <div class="topbar">
+      <div class="topbar-inner">
+        <div class="email">
+          <a href="mailto:email@example.com" aria-label="E-posta">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6zm3-.5c-.83 0-1.5.67-1.5 1.5v.2l8.08 5.39 8.09-5.4v-.19c0-.83-.67-1.5-1.5-1.5H5zm16.5 4.06l-7.57 5.05a2 2 0 0 1-2.26 0L4.1 9.56V18c0 .83.67 1.5 1.5 1.5h12.8c.83 0 1.5-.67 1.5-1.5V9.56z"/>
+            </svg>
+            <span>email@example.com</span>
+          </a>
+      </div>
+        <div class="social">
+          <a class="label" href="mailto:email@example.com" aria-label="E-posta ile iletişime geç">İletişim</a>
+          <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM18.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+            </svg>
+          </a>
+          <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 3h3.6l5.2 6.9L17.7 3H21l-7 9.2L21 21h-3.6l-5.7-7.6L6.3 21H3l7.3-9.7L3 3zm5.5 2L19 19h-1.5L7 5h1.5z"/>
+            </svg>
+          </a>
+          <a href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9.04 15.19l-.37 5.27c.53 0 .76-.23 1.04-.51l2.5-2.39 5.18 3.78c.95.52 1.63.25 1.9-.88l3.45-16.17h.01c.31-1.45-.52-2.02-1.45-1.67L1.38 9.76C-.03 10.31-.01 11.12 1.13 11.47l5.14 1.6L19.5 6.5c.64-.41 1.22-.18.74.23L9.04 15.19z"/>
+            </svg>
+          </a>
+      </div>
+    </div>
+  </div>
+    <nav class="menu" aria-label="Ana menü">
+      <div class="menu-inner">
+        <a class="brand" href="#" aria-label="Logo">
+          <img src="assets/logo.png" alt="Logo" />
+        </a>
+        <div class="spacer"></div>
+        <a href="#">Ana Sayfa</a>
+        <div class="menu-item">
+          <a href="#">Hizmetler</a>
+          <div class="submenu" role="menu" aria-label="Hizmetler alt menü">
+            <a href="#" role="menuitem">Web Geliştirme</a>
+            <a href="#" role="menuitem">E‑Ticaret Çözümleri</a>
+            <a href="#" role="menuitem">Mobil Uygulama Geliştirme</a>
+            <a href="#" role="menuitem">UI/UX Tasarım</a>
+            <a href="#" role="menuitem">Yazılım Danışmanlığı</a>
+            <a href="#" role="menuitem">CMS Kurulumu & Özelleştirme</a>
+            <a href="#" role="menuitem">SEO & Dijital Pazarlama</a>
+            <a href="#" role="menuitem">Bakım & Destek Hizmetleri</a>
+            <a href="#" role="menuitem">Bulut ve Sunucu Çözümleri</a>
+            <a href="#" role="menuitem">Özel Yazılım Geliştirme</a>
+          </div>
+        </div>
+        <div class="menu-item">
+          <a href="#">Projeler / Portföy</a>
+          <div class="submenu" role="menu" aria-label="Projeler / Portföy alt menü">
+            <a href="#" role="menuitem">Kurumsal Web Siteleri</a>
+            <a href="#" role="menuitem">E‑Ticaret Projeleri</a>
+            <a href="#" role="menuitem">Blog ve İçerik Siteleri</a>
+            <a href="#" role="menuitem">Mobil Uygulamalar</a>
+            <a href="#" role="menuitem">UI/UX Tasarım Çalışmaları</a>
+            <a href="#" role="menuitem">Özel Yazılım Çözümleri</a>
+            <a href="#" role="menuitem">Landing Page / Açılış Sayfaları</a>
+            <a href="#" role="menuitem">Kurumsal Portal Sistemleri</a>
+            <a href="#" role="menuitem">CMS Tabanlı Projeler</a>
+            <a href="#" role="menuitem">Prototip & Tasarım Çalışmaları</a>
+              </div>
+            </div>
+        <div class="menu-item">
+          <a href="#">Blog / Makaleler</a>
+          <div class="submenu" role="menu" aria-label="Blog / Makaleler alt menü">
+            <a href="#" role="menuitem">Web Geliştirme</a>
+            <a href="#" role="menuitem">Yazılım Dilleri</a>
+            <a href="#" role="menuitem">E‑Ticaret & Dijital Pazarlama</a>
+            <a href="#" role="menuitem">Mobil Uygulama Geliştirme</a>
+            <a href="#" role="menuitem">UI/UX Tasarımı</a>
+            <a href="#" role="menuitem">Bulut & Sunucu Yönetimi</a>
+            <a href="#" role="menuitem">Siber Güvenlik</a>
+            <a href="#" role="menuitem">Yapay Zekâ & Teknoloji</a>
+            <a href="#" role="menuitem">Proje Yönetimi</a>
+            <a href="#" role="menuitem">Kariyer & İpuçları</a>
+          </div>
+        </div>
+        <a href="#">Hakkımızda</a>
+        <a href="#">İletişim</a>
+        <div class="spacer"></div>
+      </div>
+    </nav>
+    <section class="hero-banner" aria-label="Banner Slider">
+      <div class="hero-slide active" data-index="0">
+        <img class="bg-img" src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1920&auto=format&fit=crop" alt="E-ticaret temalı arka plan" />
+        <div class="overlay"></div>
+      <div class="container">
+          <h1 class="title">E‑Ticaret Çözümleri</h1>
+          <p class="desc">Endüstri deneyimiyle garantili web tasarım ve e‑ticaret altyapıları. 2009'dan bugüne binlerce mutlu müşteri.</p>
+          <a class="cta" href="#" aria-label="E-Ticaret Paketleri">E‑Ticaret Paketleri</a>
+        </div>
+      </div>
+      <div class="hero-slide reverse" data-index="1">
+        <img class="bg-img" src="https://images.unsplash.com/photo-1529101091764-c3526daf38fe?q=80&w=1920&auto=format&fit=crop" alt="Web tasarım arka planı" />
+        <div class="overlay"></div>
+      <div class="container">
+          <h1 class="title">Web Site Geliştirme</h1>
+          <p class="desc">Hızlı, güvenli ve SEO uyumlu kurumsal web siteleri. Modern teknoloji yığınıyla fark yaratın.</p>
+          <a class="cta" href="#" aria-label="Web Tasarım Paketleri">Web Tasarım Paketleri</a>
+        </div>
+      </div>
+      <div class="hero-slide" data-index="2">
+        <img class="bg-img" src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?q=80&w=1920&auto=format&fit=crop" alt="Mobil uygulama arka planı" />
+        <div class="overlay"></div>
+        <div class="container">
+          <h1 class="title">Uygulama Geliştirme</h1>
+          <p class="desc">iOS ve Android için performanslı, modern ve kullanıcı dostu mobil uygulamalar.</p>
+          <a class="cta" href="#" aria-label="Uygulama Geliştirme Paketleri">Uygulama Paketleri</a>
+        </div>
+      </div>
+      <div class="hero-slide reverse" data-index="3">
+        <img class="bg-img" src="https://images.unsplash.com/photo-1581090464777-f3220bbe1b8b?q=80&w=1920&auto=format&fit=crop" alt="Bulut ve sunucu altyapısı" />
+        <div class="overlay"></div>
+        <div class="container">
+          <h1 class="title">Bulut ve Sunucu Çözümleri</h1>
+          <p class="desc">AWS, Azure ve GCP üzerinde ölçeklenebilir, güvenli ve maliyet etkin altyapılar.</p>
+          <a class="cta" href="#" aria-label="Bulut ve Sunucu Hizmetleri">Detayları İncele</a>
+        </div>
+      </div>
+      <div class="hero-slide" data-index="4">
+        <img class="bg-img" src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1920&auto=format&fit=crop" alt="Yapay zekâ ve teknoloji" />
+        <div class="overlay"></div>
+        <div class="container">
+          <h1 class="title">Yapay Zekâ & Teknoloji</h1>
+          <p class="desc">Makine öğrenimi, otomasyon ve akıllı çözümlerle işinizi ileri taşıyın.</p>
+          <a class="cta" href="#" aria-label="Yapay Zekâ Çözümleri">Yapay Zekâ Çözümleri</a>
+        </div>
+      </div>
+      <div class="hero-slide reverse" data-index="5">
+        <img class="bg-img" src="https://images.unsplash.com/photo-1521791136064-7986c2920216?q=80&w=1920&auto=format&fit=crop" alt="Kurumsal çözümler" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1529336953121-a0ce9a1a70f5?q=80&w=1920&auto=format&fit=crop';" />
+        <div class="overlay"></div>
+        <div class="container">
+          <h1 class="title">Kurumsal Çözümler</h1>
+          <p class="desc">Kurumsal web, portal ve entegrasyon projeleri; güvenli ve ölçeklenebilir mimari.</p>
+          <a class="cta" href="#" aria-label="Kurumsal Paketler">Kurumsal Paketler</a>
+        </div>
+      </div>
+      <div class="hero-nav">
+        <button class="hero-btn" id="hero-next" aria-label="Sonraki">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </section>
+    <section class="features">
+      <div class="container">
+        <div class="features-header">
+          <h2 class="headline">İşinizi Büyüten <span class="accent">Akıllı</span> Dijital Çözümler</h2>
+          <p class="lead">İşinizi büyütmek için modern, güvenli ve performanslı dijital çözümler. Web, e‑ticaret ve mobilde deneyim odaklı yaklaşımlar geliştiriyoruz.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1556741533-411cf82e4e2d?q=80&w=1600&auto=format&fit=crop');"></div>
+            <div class="layer"></div>
+            <div class="badge">E‑TİCARET</div>
+            <div class="content">
+              <h3 class="title">Nasıl Yardımcı Olabiliriz?</h3>
+              <div class="actions">
+                <a class="btn primary" href="#">Paketleri İncele</a>
+                <a class="btn ghost" href="#">Detay</a>
+              </div>
+            </div>
+          </article>
+          <article class="feature-card">
+            <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1600&auto=format&fit=crop');"></div>
+            <div class="layer"></div>
+            <div class="badge">REFERANSLARIMIZ</div>
+            <div class="content">
+              <h3 class="title">Neden Bizi Seçmelisin?</h3>
+              <div class="actions">
+                <a class="btn primary" href="#">Referanslar</a>
+                <a class="btn ghost" href="#">Hikayeler</a>
+              </div>
+            </div>
+          </article>
+          <article class="feature-card">
+            <div class="bg" style="background-image:url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1600&auto=format&fit=crop');"></div>
+            <div class="layer"></div>
+            <div class="badge">MÜŞTERİLERİMİZ İÇİN</div>
+            <div class="content">
+              <h3 class="title">Yenilikçi Düşünceyle Tanışın</h3>
+              <div class="actions">
+                <a class="btn primary" href="#">Biz Kimiz</a>
+                <a class="btn ghost" href="#">İletişim</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="banners">
+      <div class="container">
+        <div class="banner-grid">
+          <a class="banner-card banner-eticaret" href="#" aria-label="E-Ticaret Bannerı">
+            <img class="bg-img" src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?q=80&w=1600&auto=format&fit=crop" alt="E-Ticaret görseli" />
+            <div class="overlay"></div>
+            <div class="content">
+              <h3 class="title">E‑Ticaret Çözümleri</h3>
+              <p class="desc">Ödeme, lojistik ve ölçeklenebilir mağaza altyapıları.</p>
+            </div>
+          </a>
+          <a class="banner-card banner-web" href="#" aria-label="Web Sitesi Bannerı">
+            <img class="bg-img" src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?q=80&w=1600&auto=format&fit=crop" alt="Web geliştirme kod ekranı" />
+            <div class="overlay"></div>
+            <div class="content">
+              <h3 class="title">Web Site Geliştirme</h3>
+              <p class="desc">Kurumsal, hızlı ve SEO uyumlu web çözümleri.</p>
+        </div>
+          </a>
+          <a class="banner-card banner-app" href="#" aria-label="Uygulamalar Bannerı">
+            <img class="bg-img" src="https://images.unsplash.com/photo-1551650975-87deedd944c3?q=80&w=1600&auto=format&fit=crop" alt="Mobil uygulama arayüzü" />
+            <div class="overlay"></div>
+            <div class="content">
+              <h3 class="title">Uygulama Geliştirme</h3>
+              <p class="desc">iOS/Android için modern mobil uygulamalar.</p>
+      </div>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="whatwedo" id="ne-yapiyoruz">
+      <div class="container">
+        <h2>Ne Yapıyoruz?</h2>
+        <p class="lead">Uçtan uca dijital çözümler: Analizden canlıya almaya, büyümeden bakıma.</p>
+        <div class="what-grid">
+          <div class="what-item">
+            <div class="icon" aria-hidden="true">1</div>
+            <div>
+              <h3>Analiz & Strateji</h3>
+              <p>İş hedeflerinizi anlayıp doğru yol haritasını oluşturuyoruz.</p>
+            </div>
+          </div>
+          <div class="what-item">
+            <div class="icon" aria-hidden="true">2</div>
+            <div>
+              <h3>Tasarım & Deneyim</h3>
+              <p>Markanıza uygun, kullanıcı odaklı arayüz ve deneyimler tasarlıyoruz.</p>
+            </div>
+    </div>
+          <div class="what-item">
+            <div class="icon" aria-hidden="true">3</div>
+            <div>
+              <h3>Geliştirme & Entegrasyon</h3>
+              <p>Web, mobil ve e‑ticaret altyapılarını güvenle geliştirip entegre ediyoruz.</p>
+          </div>
+        </div>
+          <div class="what-item">
+            <div class="icon" aria-hidden="true">4</div>
+            <div>
+              <h3>Yayınlama & Büyüme</h3>
+              <p>SEO, performans ve izleme ile sürdürülebilir büyüme sağlıyoruz.</p>
+              </div>
+            </div>
+          </div>
+      </div>
+    </section>
+    <section class="works" id="yaptigimiz-calismalar">
+      <div class="container">
+        <h2>Yaptığımız Çalışmalar</h2>
+        <p class="lead">Seçili projelerimizden öne çıkanlar. Kurumsal web, e‑ticaret ve uygulama çözümleri.</p>
+        <div class="works-grid">
+          <article class="work-card">
+            <div class="work-media">
+              <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1600&auto=format&fit=crop" alt="Kurumsal web sitesi" />
+            </div>
+            <div class="work-body">
+              <h3 class="work-title">Kurumsal Web Sitesi</h3>
+              <div class="work-tags">
+                <span class="work-tag">Next.js</span>
+                <span class="work-tag">Headless CMS</span>
+                <span class="work-tag">SEO</span>
+              </div>
+              <div class="work-actions">
+                <a class="primary" href="#">Projeyi Gör</a>
+                <a class="ghost" href="#">Detay</a>
+              </div>
+            </div>
+          </article>
+          <article class="work-card">
+            <div class="work-media">
+              <img src="https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1600&auto=format&fit=crop" alt="E-Ticaret projesi" />
+            </div>
+            <div class="work-body">
+              <h3 class="work-title">E‑Ticaret Platformu</h3>
+              <div class="work-tags">
+                <span class="work-tag">Stripe</span>
+                <span class="work-tag">React</span>
+                <span class="work-tag">Performans</span>
+              </div>
+              <div class="work-actions">
+                <a class="primary" href="#">Projeyi Gör</a>
+                <a class="ghost" href="#">Detay</a>
+              </div>
+            </div>
+          </article>
+          <article class="work-card">
+            <div class="work-media">
+              <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1600&auto=format&fit=crop" alt="Mobil uygulama" />
+            </div>
+            <div class="work-body">
+              <h3 class="work-title">Mobil Uygulama</h3>
+              <div class="work-tags">
+                <span class="work-tag">Flutter</span>
+                <span class="work-tag">API</span>
+                <span class="work-tag">Analytics</span>
+              </div>
+              <div class="work-actions">
+                <a class="primary" href="#">Projeyi Gör</a>
+                <a class="ghost" href="#">Detay</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="vision" id="vizyon">
+      <div class="container">
+        <h2>Vizyonumuz</h2>
+        <p class="lead">İşletmelerin dijital dönüşüm yolculuğunda güvenilir bir teknoloji ortağı olmak; inovasyon, kalite ve sürdürülebilir büyüme odağında fark yaratan deneyimler üretmek.</p>
+        <div class="vision-grid">
+          <div class="vision-item">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2a1 1 0 0 1 1 1v3.06a7 7 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 8a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
+            </div>
+            <div>
+              <h3>İnovasyon</h3>
+              <p>Yeni teknolojileri hızla benimseyerek iş hedeflerinize değer katan çözümler geliştiriyoruz.</p>
+            </div>
+          </div>
+          <div class="vision-item">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 3l9 6v12a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V9l9-6z"/></svg>
+            </div>
+            <div>
+              <h3>Güven & Şeffaflık</h3>
+              <p>Süreçlerde açık iletişim ve ölçülebilir sonuçlarla uzun soluklu iş ortaklıkları kuruyoruz.</p>
+            </div>
+          </div>
+          <div class="vision-item">
+            <div class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M4 4h16v4H4V4zm0 6h10v4H4v-4zm0 6h16v4H4v-4z"/></svg>
+            </div>
+            <div>
+              <h3>Sürdürülebilir Büyüme</h3>
+              <p>Ölçeklenebilir mimari, performans ve SEO ile kalıcı başarıyı hedefliyoruz.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="cta-large" aria-label="İletişim CTA">
+      <div class="bg">
+        <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1920&auto=format&fit=crop" alt="Başarı odaklı ekip" />
+      </div>
+      <div class="overlay"></div>
+      <div class="container">
+        <h1>Markanızı Dijitalde Bir Üst Seviyeye Taşıyalım</h1>
+        <p class="lead">Web, e‑ticaret ve dijital pazarlamada ölçülebilir büyüme için bizimle iletişime geçin.</p>
+        <a class="btn" href="#">İletişim</a>
+        <div class="cta-stats">
+          <div class="cta-stat">
+            <div class="num"><span class="counter" data-target="1000">0</span><span class="suffix">+</span></div>
+            <div class="label">Tamamlanan Proje</div>
+          </div>
+          <div class="cta-stat">
+            <div class="num"><span class="counter" data-target="450">0</span><span class="suffix">+</span></div>
+            <div class="label">Bize Güvenen Müşteri</div>
+          </div>
+          <div class="cta-stat">
+            <div class="num"><span class="counter" data-target="40">0</span></div>
+            <div class="label">Çalışma Arkadaşı</div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="blog" id="yazilar">
+      <div class="container">
+        <h2>Teknoloji, Dijital Pazarlama ve SEO Hakkında Yazılarımız</h2>
+        <p class="lead">Sektörden içgörüler, ipuçları ve en iyi uygulamalar.</p>
+        <div class="blog-grid">
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1600&auto=format&fit=crop" alt="Teknoloji trendleri" />
+            </div>
+            <div class="body">
+              <div class="meta">Teknoloji • 5 dk</div>
+              <h3 class="title">2025’te Öne Çıkacak Yazılım Trendleri</h3>
+              <p class="excerpt">Yapay zekâ destekli geliştirme, edge computing ve daha fazlası.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1557800636-894a64c1696f?q=80&w=1600&auto=format&fit=crop" alt="Dijital pazarlama" />
+            </div>
+            <div class="body">
+              <div class="meta">Dijital Pazarlama • 6 dk</div>
+              <h3 class="title">Dönüşüm Oranı Optimizasyonu İçin 7 Taktik</h3>
+              <p class="excerpt">A/B testlerinden mikro kopyaya kadar pratik öneriler.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1543286386-713bdd548da4?q=80&w=1600&auto=format&fit=crop" alt="SEO" />
+            </div>
+            <div class="body">
+              <div class="meta">SEO • 4 dk</div>
+              <h3 class="title">2025 SEO Kontrol Listesi</h3>
+              <p class="excerpt">Teknik SEO, içerik kalitesi ve E‑E‑A‑T odaklı yaklaşım.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1600&auto=format&fit=crop" alt="Web geliştirme" />
+            </div>
+            <div class="body">
+              <div class="meta">Web Geliştirme • 7 dk</div>
+              <h3 class="title">Performans Odaklı Front‑End Pratikleri</h3>
+              <p class="excerpt">LCP, CLS ve TBT metriklerini iyileştirmenin yolları.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1600&auto=format&fit=crop" alt="E‑ticaret" />
+            </div>
+            <div class="body">
+              <div class="meta">E‑Ticaret • 5 dk</div>
+              <h3 class="title">Mağaza Dönüşümünü Artıran 10 İpucu</h3>
+              <p class="excerpt">Sepet adımlarını sadeleştirme ve güven unsurları.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1559028012-481c04fa702d?q=80&w=1600&auto=format&fit=crop" alt="UI/UX" />
+            </div>
+            <div class="body">
+              <div class="meta">UI/UX • 4 dk</div>
+              <h3 class="title">Mikro Etkileşimlerle Kullanıcı Mutluluğu</h3>
+              <p class="excerpt">Buton geri bildirimleri ve boş durum ekranları.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1556157382-97eda2d62296?q=80&w=1600&auto=format&fit=crop" alt="Analitik" />
+            </div>
+            <div class="body">
+              <div class="meta">Analitik • 6 dk</div>
+              <h3 class="title">GA4 ile Etkin Ölçümleme Stratejisi</h3>
+              <p class="excerpt">Olay yapısı, dönüşümler ve raporlama pratikleri.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1496449903678-68ddcb189a24?q=80&w=1600&auto=format&fit=crop" alt="İçerik" />
+            </div>
+            <div class="body">
+              <div class="meta">İçerik • 5 dk</div>
+              <h3 class="title">Marka Hikâyesi Yazmanın 5 Altın Kuralı</h3>
+              <p class="excerpt">Ton, yapı ve çağrı metinlerinde tutarlılık.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1600&auto=format&fit=crop" alt="Performans" />
+            </div>
+            <div class="body">
+              <div class="meta">Performans • 5 dk</div>
+              <h3 class="title">Resim Optimizasyonu: Modern Teknikler</h3>
+              <p class="excerpt">Srcset, lazy‑loading ve format seçimi rehberi.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1555949963-aa79dcee981e?q=80&w=1600&auto=format&fit=crop" alt="Güvenlik" onerror="this.onerror=null;this.src='https://picsum.photos/seed/security/1600/900';" />
+            </div>
+            <div class="body">
+              <div class="meta">Güvenlik • 6 dk</div>
+              <h3 class="title">Web Uygulamalarında Temel Güvenlik Önlemleri</h3>
+              <p class="excerpt">OWASP ilkeleri, kimlik doğrulama ve yetkilendirme.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1600&auto=format&fit=crop" alt="Bulut" />
+            </div>
+            <div class="body">
+              <div class="meta">Bulut • 7 dk</div>
+              <h3 class="title">Maliyet Etkin Bulut Mimarileri</h3>
+              <p class="excerpt">Otomatik ölçekleme, yedeklilik ve gözlemlenebilirlik.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+          <article class="post">
+            <div class="media">
+              <img src="https://images.unsplash.com/photo-1581091870627-3f76f26f6c64?q=80&w=1600&auto=format&fit=crop" alt="Otomasyon" onerror="this.onerror=null;this.src='https://picsum.photos/seed/automation/1600/900';" />
+            </div>
+            <div class="body">
+              <div class="meta">Otomasyon • 5 dk</div>
+              <h3 class="title">CI/CD ile Hızlı ve Güvenli Yayınlama</h3>
+              <p class="excerpt">Pipeline tasarımı, test otomasyonu ve geri alma.</p>
+              <div class="actions"><a class="btn" href="#">Oku</a></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="why-us" id="neden-biz">
+      <div class="container">
+        <div style="text-align:center"><span class="kicker">NEDEN BİZİ SEÇMELİSİNİZ</span></div>
+        <h2>Sizi Başarıya Taşıyan 3 Temel Gücümüz</h2>
+        <p class="lead">Müşteri odaklı yaklaşım, uzman ekip ve hızlı destekle hedeflerinize güvenle ulaşın.</p>
+        <div class="why-grid">
+          <div class="why-card">
+            <svg class="bigicon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm-1 14.59L6.41 12 8 10.41l3 3 5-5L17.59 10Z"/></svg>
+            <h3>Memnuniyet Önceliği</h3>
+            <p>Müşteri hedeflerini önceleyip tüm kararları buna göre şekillendiriyoruz.</p>
+          </div>
+          <div class="why-card">
+            <svg class="bigicon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4Z"/></svg>
+            <h3>Harika İnsanlar</h3>
+            <p>Ajans içi yetenekler ve kurumsal deneyimlerin dengeli karışımı.</p>
+          </div>
+          <div class="why-card">
+            <svg class="bigicon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm0 2a8 8 0 0 1 3.46.78l-1.62 1.62A4.98 4.98 0 0 0 12 6a4.98 4.98 0 0 0-1.84.4L8.54 4.78A8 8 0 0 1 12 4Zm6.22 3.78A7.98 7.98 0 0 1 20 12a8 8 0 0 1-.78 3.46l-1.62-1.62c.26-.58.4-1.21.4-1.84s-.14-1.26-.4-1.84l1.62-1.62ZM12 20a8 8 0 0 1-3.46-.78l1.62-1.62c.58.26 1.21.4 1.84.4s1.26-.14 1.84-.4l1.62 1.62A8 8 0 0 1 12 20Zm-6.22-3.78A7.98 7.98 0 0 1 4 12c0-1.23.28-2.39.78-3.46l1.62 1.62A4.98 4.98 0 0 0 6 12c0 .63.14 1.26.4 1.84l-1.62 1.62ZM12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/>
+            </svg>
+            <h3>Mükemmel Destek</h3>
+            <p>Kolay iletişim ve çok hızlı teknik destek yanıt süreleri.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="testimonials" id="yorumlar">
+      <div class="container">
+        <h2>Müşteri Yorumları</h2>
+        <p class="lead">Bizi tercih eden işletmelerin deneyimleri.</p>
+        <div class="t-grid">
+          <div class="t-card">
+            <div class="t-user">
+              <div class="t-avatar">A</div>
+              <div>
+                <p class="t-name">Ali K.</p>
+                <p class="t-role">Perakende • E‑Ticaret</p>
+              </div>
+            </div>
+            <div class="t-stars">★★★★★</div>
+            <p class="t-text">Kısa sürede mağazamızın dönüşüm oranı arttı. Ekip çok ilgili ve hızlı.</p>
+          </div>
+          <div class="t-card">
+            <div class="t-user">
+              <div class="t-avatar">B</div>
+              <div>
+                <p class="t-name">Büşra D.</p>
+                <p class="t-role">Hizmet • Kurumsal Web</p>
+              </div>
+            </div>
+            <div class="t-stars">★★★★★</div>
+            <p class="t-text">Web sitemiz hem hızlı hem de SEO uyumlu oldu. Süreçler şeffaf ilerledi.</p>
+          </div>
+          <div class="t-card">
+            <div class="t-user">
+              <div class="t-avatar">C</div>
+              <div>
+                <p class="t-name">Can Y.</p>
+                <p class="t-role">Teknoloji • Mobil Uygulama</p>
+              </div>
+            </div>
+            <div class="t-stars">★★★★★</div>
+            <p class="t-text">Mobil uygulamamızın performansı ve UX’i beklentimizin üzerinde.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+          <div>
+            <a class="brand" href="#"><img src="assets/logo.png" alt="Logo" />Hükümdar Bilişim</a>
+            <p>Web geliştirme, e‑ticaret ve dijital pazarlama için uçtan uca çözümler sunuyoruz.</p>
+          </div>
+          <div>
+            <h4>Hizmetler</h4>
+            <ul>
+              <li><a href="#">Web Geliştirme</a></li>
+              <li><a href="#">E‑Ticaret Çözümleri</a></li>
+              <li><a href="#">Mobil Uygulamalar</a></li>
+              <li><a href="#">SEO & Pazarlama</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Şirket</h4>
+            <ul>
+              <li><a href="#">Hakkımızda</a></li>
+              <li><a href="#">Referanslar</a></li>
+              <li><a href="#">Blog</a></li>
+              <li><a href="#">İletişim</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>İletişim</h4>
+            <p>email@example.com<br/>+90 555 555 55 55<br/>İstanbul, Türkiye</p>
+        </div>
+        </div>
+        <div class="bottom">
+          <div>© 2025 Hükümdar Bilişim. Tüm hakları saklıdır.</div>
+          <div class="social">
+            <a href="https://instagram.com/" target="_blank" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM18.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></a>
+            <a href="https://x.com/" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h3.6l5.2 6.9L17.7 3H21l-7 9.2L21 21h-3.6l-5.7-7.6L6.3 21H3l7.3-9.7L3 3zm5.5 2L19 19h-1.5L7 5h1.5z"/></svg></a>
+            <a href="https://t.me/" target="_blank" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.04 15.19l-.37 5.27c.53 0 .76-.23 1.04-.51l2.5-2.39 5.18 3.78c.95.52 1.63.25 1.9-.88l3.45-16.17h.01c.31-1.45-.52-2.02-1.45-1.67L1.38 9.76C-.03 10.31-.01 11.12 1.13 11.47l5.14 1.6L19.5 6.5c.64-.41 1.22-.18.74.23L9.04 15.19z"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+<script>
+  (function() {
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.hero-slide'));
+    var nextBtn = document.getElementById('hero-next');
+    if (!slides.length || !nextBtn) return;
+    var current = slides.findIndex(function(s){ return s.classList.contains('active'); });
+    if (current < 0) current = 0;
+    function show(index){
+      slides.forEach(function(s){ s.classList.remove('active'); });
+      slides[index].classList.add('active');
+      current = index;
+    }
+    nextBtn.addEventListener('click', function(){
+      var next = (current + 1) % slides.length;
+      show(next);
+    });
+  })();
+
+  // Vizyon kutuları: sağdan sola giriş animasyonu
+  (function(){
+    var section = document.querySelector('.vision');
+    if (!section || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          section.classList.add('in-view');
+          io.unobserve(section);
+        }
+      });
+    }, { threshold: 0.2 });
+    io.observe(section);
+  })();
+
+  // Sayaç animasyonu (0'dan hedefe)
+  (function(){
+    var counters = Array.prototype.slice.call(document.querySelectorAll('.counter'));
+    if (!counters.length || !('IntersectionObserver' in window)) return;
+    function animate(el){
+      var target = parseInt(el.getAttribute('data-target'), 10) || 0;
+      var current = 0;
+      var step = Math.ceil(target / 60); // ~1s animasyon
+      var timer = setInterval(function(){
+        current += step;
+        if (current >= target) { current = target; clearInterval(timer); }
+        el.textContent = current.toString();
+      }, 16);
+    }
+    var started = false;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting && !started) {
+          started = true;
+          counters.forEach(animate);
+          io.disconnect();
+        }
+      });
+    }, { threshold: 0.2 });
+    io.observe(document.querySelector('.cta-large'));
+  })();
+</script>
+</html>
+
+

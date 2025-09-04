@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web Tasarım</title>
+  <style>
+    :root { --topbar-bg: linear-gradient(90deg, #1f2937, #0ea5e9); --topbar-text: #ffffff; --topbar-icon: #ffffff; --topbar-icon-hover: #c7f9ff; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: #f8fafc; }
+
+    /* Üst bilgilendirme barı */
+    .topbar { background: var(--topbar-bg); color: var(--topbar-text); }
+    .topbar-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 16px; }
+    .topbar .email { font-size: 14px; opacity: 0.95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .email a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .topbar .email a span { font-weight: 600; }
+    .topbar .email svg { width: 16px; height: 16px; fill: var(--topbar-icon); }
+    .topbar .email a:hover svg { fill: var(--topbar-icon-hover); }
+    .social { display: flex; align-items: center; gap: 12px; }
+    .social .label { font-size: 14px; font-weight: 600; opacity: 0.95; margin-right: 4px; color: inherit; text-decoration: none; }
+    .social .label:hover { text-decoration: underline; }
+    .social a { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; transition: transform 120ms ease, background 120ms ease; text-decoration: none; }
+    .social a:hover { transform: translateY(-1px); background: rgba(255,255,255,0.1); }
+    .social svg { width: 18px; height: 18px; fill: var(--topbar-icon); }
+    .social a:hover svg { fill: var(--topbar-icon-hover); }
+    @media (max-width: 480px) {
+      .topbar-inner { padding: 8px 12px; }
+      .topbar .email { font-size: 13px; }
+      .social a { width: 26px; height: 26px; }
+      .social svg { width: 17px; height: 17px; }
+    }
+
+    /* Menü */
+    .menu { background: #f3f4f6; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
+    .menu-inner { max-width: 1200px; margin: 0 auto; padding: 20px 16px; display: flex; align-items: center; gap: 20px; position: relative; }
+    .menu a { color: #111827; text-decoration: none; padding: 8px 10px; border-radius: 8px; font-size: 15px; font-weight: 500; }
+    .menu a:hover { background: #e5e7eb; }
+    .menu .spacer { flex: 1; }
+    .menu .brand { display: inline-flex; align-items: center; text-decoration: none; }
+    .menu .brand img { display: block; height: 36px; width: auto; object-fit: contain; }
+    .menu .menu-item { position: relative; }
+    .menu .submenu { display: none; position: absolute; top: calc(100% + 6px); left: 0; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px; min-width: 260px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 8px; z-index: 1000; }
+    .menu .submenu a { display: block; padding: 10px 12px; border-radius: 8px; color: #111827; white-space: nowrap; }
+    .menu .submenu a:hover { background: #f3f4f6; }
+    .menu .menu-item:hover .submenu { display: block; }
+    @media (max-width: 640px) {
+      .menu-inner { flex-wrap: wrap; gap: 8px; }
+      .menu .spacer { display: none; }
+      .menu .brand img { height: 30px; }
+    }
+
+    /* Footer */
+    .footer { background: #0b1220; color: #cbd5e1; margin-top: 24px; }
+    .footer .container { max-width: 1200px; margin: 0 auto; padding: 32px 16px; }
+    .footer-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1.2fr; gap: 20px; }
+    .footer h4 { margin: 0 0 10px 0; color: #fff; font-size: 16px; }
+    .footer p, .footer a, .footer li { font-size: 14px; }
+    .footer a { color: #e2e8f0; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .footer .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 800; }
+    .footer .brand img { height: 28px; width: auto; }
+    .footer .bottom { border-top: 1px solid #1f2937; margin-top: 24px; padding-top: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
+    .footer .social { display: flex; gap: 10px; }
+    .footer .social a { width: 32px; height: 32px; border-radius: 999px; background: #111827; display: inline-flex; align-items: center; justify-content: center; }
+    .footer .social svg { width: 16px; height: 16px; color: #e2e8f0; }
+    @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } .footer .bottom { flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="email">
+        <a href="mailto:email@example.com" aria-label="E-posta">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V6zm3-.5c-.83 0-1.5.67-1.5 1.5v.2l8.08 5.39 8.09-5.4v-.19c0-.83-.67-1.5-1.5-1.5H5zm16.5 4.06l-7.57 5.05a2 2 0 0 1-2.26 0L4.1 9.56V18c0 .83.67 1.5 1.5 1.5h12.8c.83 0 1.5-.67 1.5-1.5V9.56z"/></svg>
+          <span>email@example.com</span>
+        </a>
+      </div>
+      <div class="social">
+        <a class="label" href="mailto:email@example.com" aria-label="E-posta ile iletişime geç">İletişim</a>
+        <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM18.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></a>
+        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h3.6l5.2 6.9L17.7 3H21l-7 9.2L21 21h-3.6l-5.7-7.6L6.3 21H3l7.3-9.7L3 3zm5.5 2L19 19h-1.5L7 5h1.5z"/></svg></a>
+        <a href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.04 15.19l-.37 5.27c.53 0 .76-.23 1.04-.51l2.5-2.39 5.18 3.78c.95.52 1.63.25 1.9-.88l3.45-16.17h.01c.31-1.45-.52-2.02-1.45-1.67L1.38 9.76C-.03 10.31-.01 11.12 1.13 11.47l5.14 1.6L19.5 6.5c.64-.41 1.22-.18.74.23L9.04 15.19z"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <nav class="menu" aria-label="Ana menü">
+    <div class="menu-inner">
+      <a class="brand" href="#" aria-label="Logo"><img src="assets/logo.png" alt="Logo" /></a>
+      <div class="spacer"></div>
+      <a href="index.html">Ana Sayfa</a>
+      <div class="menu-item">
+        <a href="#">Hizmetler</a>
+        <div class="submenu" role="menu" aria-label="Hizmetler alt menü">
+          <a href="#" role="menuitem">Web Geliştirme</a>
+          <a href="#" role="menuitem">E‑Ticaret Çözümleri</a>
+          <a href="#" role="menuitem">Mobil Uygulama Geliştirme</a>
+          <a href="#" role="menuitem">UI/UX Tasarım</a>
+        </div>
+      </div>
+      <a href="#">Projeler</a>
+      <a href="#">Blog</a>
+      <a href="#">Hakkımızda</a>
+      <a href="#">İletişim</a>
+      <div class="spacer"></div>
+    </div>
+  </nav>
+
+  <!-- İçerik özellikle boş bırakıldı: üst menü ve footer harici hiçbir bölüm yok -->
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#"><img src="assets/logo.png" alt="Logo" />Hükümdar Bilişim</a>
+          <p>Web geliştirme, e‑ticaret ve dijital pazarlama için uçtan uca çözümler sunuyoruz.</p>
+        </div>
+        <div>
+          <h4>Hizmetler</h4>
+          <ul>
+            <li><a href="#">Web Geliştirme</a></li>
+            <li><a href="#">E‑Ticaret Çözümleri</a></li>
+            <li><a href="#">Mobil Uygulamalar</a></li>
+            <li><a href="#">SEO & Pazarlama</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Şirket</h4>
+          <ul>
+            <li><a href="#">Hakkımızda</a></li>
+            <li><a href="#">Referanslar</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">İletişim</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>İletişim</h4>
+          <p>email@example.com<br/>+90 555 555 55 55<br/>İstanbul, Türkiye</p>
+        </div>
+      </div>
+      <div class="bottom">
+        <div>© 2025 Hükümdar Bilişim. Tüm hakları saklıdır.</div>
+        <div class="social">
+          <a href="https://instagram.com/" target="_blank" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11zm0 2a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM18.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg></a>
+          <a href="https://x.com/" target="_blank" aria-label="X"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h3.6l5.2 6.9L17.7 3H21l-7 9.2L21 21h-3.6l-5.7-7.6L6.3 21H3l7.3-9.7L3 3zm5.5 2L19 19h-1.5L7 5h1.5z"/></svg></a>
+          <a href="https://t.me/" target="_blank" aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.04 15.19l-.37 5.27c.53 0 .76-.23 1.04-.51l2.5-2.39 5.18 3.78c.95.52 1.63.25 1.9-.88l3.45-16.17h.01c.31-1.45-.52-2.02-1.45-1.67L1.38 9.76C-.03 10.31-.01 11.12 1.13 11.47l5.14 1.6L19.5 6.5c.64-.41 1.22-.18.74.23L9.04 15.19z"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+
+
